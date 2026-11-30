@@ -349,7 +349,7 @@ defmodule WandererAppWeb.MapAPIController do
           Enum.map(settings, fn setting ->
             character_data =
               if Ash.Resource.loaded?(setting, :character) and not is_nil(setting.character) do
-                WandererAppWeb.MapEventHandler.map_ui_character_stat(setting.character)
+                character_to_json(setting.character)
               else
                 nil
               end
@@ -1013,7 +1013,21 @@ defmodule WandererAppWeb.MapAPIController do
   defp character_to_json(nil), do: nil
 
   defp character_to_json(ch) do
-    WandererAppWeb.MapEventHandler.map_ui_character_stat(ch)
+    ch
+    |> WandererAppWeb.MapEventHandler.map_ui_character_stat()
+    |> Map.put(:online, tracker_online(ch))
+  end
+
+  # Online status as the character's tracker last saw it. The database copy is
+  # never updated, so a character with no tracker state, or one that has been
+  # deleted, has unknown status.
+  defp tracker_online(%{deleted: true}), do: nil
+
+  defp tracker_online(%{id: id}) do
+    case Cachex.get(:character_state_cache, id) do
+      {:ok, %{is_online: online}} when is_boolean(online) -> online
+      _ -> nil
+    end
   end
 
   @doc """
