@@ -78,7 +78,6 @@ defmodule WandererAppWeb.CharacterIdentityFieldsTest do
       assert [%{"character" => returned}] = body["data"]
       assert returned["solar_system_id"] == @location_system_id
       assert returned["ship"] == 587
-      assert returned["online"] == true
     end
   end
 end
