@@ -46,8 +46,8 @@ defmodule WandererAppWeb.MapsSettingsTabsTest do
     |> has_element?()
   end
 
-  # The Notifications tab is only rendered when outbound webhooks are enabled;
-  # config/test.exs turns them off, so tests that use it switch them on.
+  # config/test.exs turns outbound webhooks off, which leaves the Notifications
+  # tab showing only a notice; tests that need its settings switch them on.
   defp enable_webhooks(_context) do
     original = Application.get_env(:wanderer_app, :external_events, [])
 
@@ -158,16 +158,44 @@ defmodule WandererAppWeb.MapsSettingsTabsTest do
     end
   end
 
-  describe "notifications tab" do
-    test "is rejected when outbound webhooks are disabled", %{conn: conn, map: map} do
+  describe "notifications tab with outbound webhooks disabled" do
+    test "is listed and opens on the disabled notice, not the settings", %{
+      conn: conn,
+      map: map
+    } do
       view = open_settings(conn, map)
 
-      refute has_element?(view, "[phx-value-tab='notifications']")
+      assert has_element?(
+               view,
+               "button#map-settings-tab-notifications[aria-controls='map-settings-tabpanel']"
+             )
 
       push_tab(view, "notifications")
 
-      refute selected_tab_count(view, "notifications")
+      assert selected_tab_count(view, "notifications")
+      assert has_element?(view, "button[phx-value-tab='notifications'][aria-selected='true']")
+
+      assert has_element?(
+               view,
+               "#map-settings-tabpanel #map-notifications-disabled",
+               "Discord notifications are disabled on this server."
+             )
+
       refute has_element?(view, "#map-notifications")
+    end
+  end
+
+  describe "notifications tab with outbound webhooks enabled" do
+    setup :enable_webhooks
+
+    test "opens on the settings, without the disabled notice", %{conn: conn, map: map} do
+      view = open_settings(conn, map)
+
+      push_tab(view, "notifications")
+
+      assert selected_tab_count(view, "notifications")
+      assert has_element?(view, "#map-settings-tabpanel #map-notifications")
+      refute has_element?(view, "#map-notifications-disabled")
     end
   end
 
