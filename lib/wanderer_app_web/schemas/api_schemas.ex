@@ -41,7 +41,11 @@ defmodule WandererAppWeb.Schemas.ApiSchemas do
         id: %Schema{type: :string, description: "Character UUID"},
         eve_id: %Schema{type: :string, description: "EVE Online character ID"},
         name: %Schema{type: :string, description: "Character name"},
-        online: %Schema{type: :boolean, description: "Online status"},
+        online: %Schema{
+          type: :boolean,
+          description: "Online status, null when unknown",
+          nullable: true
+        },
         corporation_id: %Schema{type: :integer, description: "Corporation ID"},
         corporation_name: %Schema{type: :string, description: "Corporation name"},
         corporation_ticker: %Schema{type: :string, description: "Corporation ticker"},
