@@ -1041,16 +1041,15 @@ defmodule WandererAppWeb.MapAPIController do
   end
 
   # IDs of the characters held by a running tracker pool, read once per request.
+  # With the pool registry down or restarting, no status is reported.
   defp live_tracker_character_ids do
-    if Process.whereis(:unique_tracker_pool_registry) do
-      :unique_tracker_pool_registry
-      |> Registry.select([{{:_, :"$1", :"$2"}, [], [{{:"$1", :"$2"}}]}])
-      |> Enum.filter(fn {pid, _ids} -> Process.alive?(pid) end)
-      |> Enum.flat_map(fn {_pid, ids} -> ids end)
-      |> MapSet.new()
-    else
-      MapSet.new()
-    end
+    :unique_tracker_pool_registry
+    |> Registry.select([{{:_, :"$1", :"$2"}, [], [{{:"$1", :"$2"}}]}])
+    |> Enum.filter(fn {pid, _ids} -> Process.alive?(pid) end)
+    |> Enum.flat_map(fn {_pid, ids} -> ids end)
+    |> MapSet.new()
+  rescue
+    ArgumentError -> MapSet.new()
   end
 
   @doc """
