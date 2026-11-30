@@ -153,7 +153,7 @@ defmodule WandererAppWeb.MapAuditAPIController do
       ])
 
     result
-    |> Map.put(:character, WandererAppWeb.MapEventHandler.map_ui_character_stat(character))
+    |> Map.put(:character, WandererAppWeb.MapEventHandler.character_identity(character))
     |> Map.put(:event_name, UserActivityItem.get_event_name(event_type))
     |> Map.put(
       :event_data,
