@@ -50,7 +50,7 @@ defmodule WandererAppWeb.CharactersAPIController do
       {:ok, characters} ->
         result =
           characters
-          |> Enum.map(&WandererAppWeb.MapEventHandler.map_ui_character_stat/1)
+          |> Enum.map(&WandererAppWeb.MapEventHandler.character_identity/1)
 
         json(conn, %{data: result})
 
