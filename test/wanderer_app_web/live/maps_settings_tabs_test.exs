@@ -79,6 +79,51 @@ defmodule WandererAppWeb.MapsSettingsTabsTest do
       assert selected_tab_count(view, "common")
     end
 
+    # The tab strip was transcribed out of a rendered PrimeReact TabView, which
+    # left `aria-selected` hardcoded to "false" on most tabs. A bare boolean
+    # (`aria-selected={bool}`) is no better: HEEx drops the attribute when it
+    # is false and renders it without a value when true. It must be the
+    # string "true" or "false", following the active tab.
+    test "aria-selected follows the active tab", %{conn: conn, map: map} do
+      view = open_settings(conn, map)
+
+      assert has_element?(view, "button[phx-value-tab='common'][aria-selected='true']")
+      assert has_element?(view, "button[phx-value-tab='import'][aria-selected='false']")
+      assert has_element?(view, "button[phx-value-tab='notifications'][aria-selected='false']")
+
+      push_tab(view, "import")
+
+      assert has_element?(view, "button[phx-value-tab='import'][aria-selected='true']")
+      assert has_element?(view, "button[phx-value-tab='common'][aria-selected='false']")
+    end
+
+    # The transcribed `aria-controls` values pointed at ids that do not exist
+    # (`pr_id_331_content`, ...), and the panel was labelled by another missing
+    # id. There is exactly one panel element; every tab must name it, and the
+    # panel must name whichever tab is showing.
+    test "every tab points at the one real panel, which points back", %{conn: conn, map: map} do
+      view = open_settings(conn, map)
+
+      for tab <- ~w(common general access_lists import notifications) do
+        assert has_element?(
+                 view,
+                 "button#map-settings-tab-#{tab}[phx-value-tab='#{tab}'][aria-controls='map-settings-tabpanel']"
+               )
+      end
+
+      assert has_element?(
+               view,
+               "#map-settings-tabpanel[role='tabpanel'][aria-labelledby='map-settings-tab-common']"
+             )
+
+      push_tab(view, "notifications")
+
+      assert has_element?(
+               view,
+               "#map-settings-tabpanel[aria-labelledby='map-settings-tab-notifications']"
+             )
+    end
+
     # Tabs used to be `tabindex="-1"` anchors with no `href`: not focusable,
     # and not activatable by Enter even if focused, so Notifications could not
     # be reached from the keyboard at all.
