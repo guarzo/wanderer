@@ -443,9 +443,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-common"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "common")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-selected={@active_settings_tab == "common"}
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
                   phx-value-tab="common"
@@ -472,10 +474,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-general"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "general")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_330_content"
-                  aria-selected={@active_settings_tab == "general"}
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -504,9 +507,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-access_lists"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "access_lists")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-selected={@active_settings_tab == "access_lists"}
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
                   phx-value-tab="access_lists"
@@ -534,10 +539,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-balance"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "balance")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_332_content"
-                  aria-selected="false"
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -568,10 +574,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-subscription"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "subscription")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_334_content"
-                  aria-selected="false"
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -599,10 +606,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-import"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "import")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_331_content"
-                  aria-selected="false"
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -631,10 +639,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-public_api"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "public_api")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_335_content"
-                  aria-selected="false"
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -663,10 +672,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-bot"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "bot")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-controls="pr_id_335_content"
-                  aria-selected="false"
                   aria-disabled="false"
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
@@ -696,9 +706,11 @@
                 <button
                   type="button"
                   role="tab"
+                  id="map-settings-tab-notifications"
+                  aria-controls="map-settings-tabpanel"
+                  aria-selected={to_string(@active_settings_tab == "notifications")}
                   class="p-tabview-nav-link flex w-full p-[10px]"
                   tabindex="0"
-                  aria-selected={@active_settings_tab == "notifications"}
                   data-pc-section="headeraction"
                   phx-click="change_settings_tab"
                   phx-value-tab="notifications"
@@ -718,10 +730,10 @@
 
         <div class="p-tabview-panels" data-pc-section="panelcontainer">
           <div
-            id="pr_id_330_content"
+            id="map-settings-tabpanel"
             class="p-tabview-panel"
             role="tabpanel"
-            aria-labelledby="pr_id_33_header_0"
+            aria-labelledby={"map-settings-tab-#{@active_settings_tab}"}
             data-pc-name=""
             data-pc-section="content"
           >
