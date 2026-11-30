@@ -20,14 +20,17 @@ defmodule WandererAppWeb.MapsLive do
   # it stops a crafted `change_settings_tab` event from selecting a tab that was
   # never rendered, which would otherwise defeat the feature-flag `:if` guards
   # on the tab list in maps_live.html.heex.
-  @always_available_settings_tabs ~w(common general access_lists import)
+  #
+  # Notifications is listed even when outbound webhooks are off: the tab then
+  # shows a "disabled on this server" notice instead of the settings, so a map
+  # admin can see why Discord alerts never arrive.
+  @always_available_settings_tabs ~w(common general access_lists import notifications)
 
   # Tabs whose availability tracks a deployment feature flag. Each entry mirrors
   # the `:if` guard on the corresponding tab in maps_live.html.heex; keep the
   # two in sync.
   @subscription_settings_tabs ~w(balance subscription bot)
   @public_api_settings_tab "public_api"
-  @webhooks_settings_tab "notifications"
 
   @default_settings_tab "common"
 
@@ -230,9 +233,6 @@ defmodule WandererAppWeb.MapsLive do
 
   defp settings_tab_available?(@public_api_settings_tab, _assigns),
     do: not WandererApp.Env.public_api_disabled?()
-
-  defp settings_tab_available?(@webhooks_settings_tab, assigns),
-    do: Map.get(assigns, :webhooks_enabled?, false)
 
   defp settings_tab_available?(_tab, _assigns), do: false
 

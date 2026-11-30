@@ -692,7 +692,6 @@
                 </button>
               </li>
               <li
-                :if={@webhooks_enabled?}
                 class={[
                   "p-unselectable-text",
                   classes(
@@ -781,15 +780,23 @@
             </div>
 
             <div
-              :if={@webhooks_enabled? and @active_settings_tab == "notifications"}
+              :if={@active_settings_tab == "notifications"}
               class="mapSettingsScrollableTab custom-scrollbar"
             >
               <.live_component
+                :if={@webhooks_enabled?}
                 module={WandererAppWeb.MapNotificationsComponent}
                 id="map-notifications"
                 map_id={@map.id}
                 current_user={@current_user}
               />
+              <p
+                :if={not @webhooks_enabled?}
+                id="map-notifications-disabled"
+                class="text-sm text-stone-400"
+              >
+                Discord notifications are disabled on this server. Ask an administrator to enable them.
+              </p>
             </div>
 
             <div
