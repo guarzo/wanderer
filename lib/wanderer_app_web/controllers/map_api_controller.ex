@@ -344,12 +344,14 @@ defmodule WandererAppWeb.MapAPIController do
 
     case Ash.read(query) do
       {:ok, settings} ->
+        live_ids = live_tracker_character_ids()
+
         # Format the settings to include character data
         formatted_settings =
           Enum.map(settings, fn setting ->
             character_data =
               if Ash.Resource.loaded?(setting, :character) and not is_nil(setting.character) do
-                character_to_json(setting.character)
+                character_to_json(setting.character, live_ids)
               else
                 nil
               end
@@ -696,6 +698,8 @@ defmodule WandererAppWeb.MapAPIController do
         if raw_activity == [] do
           []
         else
+          live_ids = live_tracker_character_ids()
+
           raw_activity
           |> Enum.group_by(fn activity -> activity.character.user_id end)
           |> Enum.map(fn {_user_id, user_activities} ->
@@ -708,7 +712,7 @@ defmodule WandererAppWeb.MapAPIController do
             total_signatures = Enum.sum(Enum.map(user_activities, & &1.signatures))
 
             %{
-              character: character_to_json(representative_activity.character),
+              character: character_to_json(representative_activity.character, live_ids),
               passages: total_passages,
               connections: total_connections,
               signatures: total_signatures,
@@ -851,12 +855,14 @@ defmodule WandererAppWeb.MapAPIController do
                 %{}
             end
 
+          live_ids = live_tracker_character_ids()
+
           # Format the characters by user
           character_groups =
             Enum.map(characters_by_user, fn {user_id, user_characters} ->
               formatted_characters =
                 Enum.map(user_characters, fn char ->
-                  character_to_json(char)
+                  character_to_json(char, live_ids)
                 end)
 
               %{
@@ -1010,23 +1016,40 @@ defmodule WandererAppWeb.MapAPIController do
   end
 
   # --- JSON Formatting Helpers ---
-  defp character_to_json(nil), do: nil
+  defp character_to_json(nil, _live_ids), do: nil
 
-  defp character_to_json(ch) do
+  defp character_to_json(ch, live_ids) do
     ch
     |> WandererAppWeb.MapEventHandler.map_ui_character_stat()
-    |> Map.put(:online, tracker_online(ch))
+    |> Map.put(:online, tracker_online(ch, live_ids))
   end
 
   # Online status as the character's tracker last saw it. The database copy is
-  # never updated, so a character with no tracker state, or one that has been
-  # deleted, has unknown status.
-  defp tracker_online(%{deleted: true}), do: nil
+  # never updated, so a character that has been deleted, has no tracker state,
+  # or whose tracker pool is not running has unknown status. State left behind
+  # by a crashed pool is not reported.
+  defp tracker_online(%{deleted: true}, _live_ids), do: nil
 
-  defp tracker_online(%{id: id}) do
-    case Cachex.get(:character_state_cache, id) do
-      {:ok, %{is_online: online}} when is_boolean(online) -> online
+  defp tracker_online(%{id: id}, live_ids) do
+    with true <- MapSet.member?(live_ids, id),
+         {:ok, %{is_online: online}} when is_boolean(online) <-
+           Cachex.get(:character_state_cache, id) do
+      online
+    else
       _ -> nil
+    end
+  end
+
+  # IDs of the characters held by a running tracker pool, read once per request.
+  defp live_tracker_character_ids do
+    if Process.whereis(:unique_tracker_pool_registry) do
+      :unique_tracker_pool_registry
+      |> Registry.select([{{:_, :"$1", :"$2"}, [], [{{:"$1", :"$2"}}]}])
+      |> Enum.filter(fn {pid, _ids} -> Process.alive?(pid) end)
+      |> Enum.flat_map(fn {_pid, ids} -> ids end)
+      |> MapSet.new()
+    else
+      MapSet.new()
     end
   end
 
