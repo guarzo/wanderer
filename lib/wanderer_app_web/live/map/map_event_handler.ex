@@ -333,22 +333,32 @@ defmodule WandererAppWeb.MapEventHandler do
 
   def push_map_event(socket, _type, _body), do: socket
 
+  @character_identity_fields [
+    :eve_id,
+    :name,
+    :corporation_id,
+    :corporation_ticker,
+    :alliance_id,
+    :alliance_ticker
+  ]
+
+  @doc """
+  A character's public identity only: no location, ship or online status.
+  For responses that are not scoped to a map the caller can see, such as
+  `/api/characters` and the audit API.
+  """
+  def character_identity(nil), do: nil
+
+  def character_identity(character), do: Map.take(character, @character_identity_fields)
+
   def map_ui_character_stat(nil), do: nil
 
   def map_ui_character_stat(character) do
     # Take only the basic fields first
     base_character =
       character
-      |> Map.take([
-        :eve_id,
-        :name,
-        :corporation_id,
-        :corporation_ticker,
-        :alliance_id,
-        :alliance_ticker,
-        :ship_name,
-        :online
-      ])
+      |> character_identity()
+      |> Map.merge(Map.take(character, [:ship_name, :online]))
 
     # Add optional fields only if they're loaded (not Ash.NotLoaded)
     base_character =
