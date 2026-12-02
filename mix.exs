@@ -170,7 +170,7 @@ defmodule WandererApp.MixProject do
       ],
       "assets.build": [],
       "assets.deploy": [
-        "assets.setup",
+        "cmd yarn install --cwd assets --frozen-lockfile",
         "cmd --cd assets yarn run build",
         "phx.digest"
       ]
