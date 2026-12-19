@@ -1,0 +1,59 @@
+// Pilot presence must be impossible to miss: a thick outline whose halo swells and fades while its colour cycles
+// through the rainbow. No other map highlight changes colour, so it reads as its own signal even as it passes the
+// rally-route (cyan) and scanner (purple) colours. Both the border and the halo use `currentColor`, so animating
+// `color` alone recolours the whole highlight.
+@keyframes presence-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 6px 1px currentColor,
+      inset 0 0 5px currentColor;
+  }
+  50% {
+    box-shadow:
+      0 0 26px 8px currentColor,
+      inset 0 0 10px currentColor;
+  }
+}
+
+@keyframes presence-rainbow {
+  0%,
+  100% {
+    color: #ff3b3b;
+  }
+  16% {
+    color: #ff9f1a;
+  }
+  33% {
+    color: #ffe600;
+  }
+  50% {
+    color: #2ee66b;
+  }
+  66% {
+    color: #1ec8ff;
+  }
+  83% {
+    color: #a259ff;
+  }
+}
+
+.presence {
+  position: absolute;
+  inset: -5px;
+  color: #fbbf24; // amber-400, the reduced-motion colour
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  pointer-events: none;
+  animation:
+    presence-glow 1.2s ease-in-out infinite,
+    presence-rainbow 3s linear infinite;
+
+  // Keep it loud without motion for people who turn animation off: a steady amber glow.
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    box-shadow:
+      0 0 20px 6px currentColor,
+      inset 0 0 8px currentColor;
+  }
+}
