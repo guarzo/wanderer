@@ -44,7 +44,8 @@ const render = async () => {
 };
 const chip = () => container.querySelector('[data-testid="pilot-presence-chip"]');
 const text = () => chip()?.textContent?.replace(/\s+/g, ' ').trim();
-const systemsButton = () => container.querySelector('button') as HTMLButtonElement;
+const systemsButton = () => container.querySelector('button[title], button:disabled') as HTMLButtonElement;
+const limitsButton = () => container.querySelector('button[aria-label]') as HTMLButtonElement;
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -115,4 +116,15 @@ it('follows pilots as they move and log off', async () => {
   await render();
 
   expect(text()).toBe('1 online pilot: 0 in 0 systems · 1 not on map · 0 location unknown');
+});
+
+it('lets keyboard users reach the limits text', async () => {
+  await render();
+
+  const button = limitsButton();
+  expect(button.tagName).toBe('BUTTON');
+  expect(button.getAttribute('aria-label')).toMatch(/logged off/);
+  button.focus();
+  expect(document.activeElement).toBe(button);
+  expect(button.querySelector('i')?.getAttribute('aria-hidden')).toBe('true');
 });

@@ -74,7 +74,10 @@ export const PilotPresenceChip = () => {
         content={<div className="max-w-[260px]">{PILOT_PRESENCE_LIMITS}</div>}
         position={TooltipPosition.bottom}
       >
-        <i className="pi pi-info-circle text-stone-400 text-[12px] cursor-help" aria-label={PILOT_PRESENCE_LIMITS} />
+        {/* A native button so keyboard and screen-reader users can reach the limits text; the icon is decorative. */}
+        <button type="button" className="cursor-help leading-none" aria-label={PILOT_PRESENCE_LIMITS}>
+          <i className="pi pi-info-circle text-stone-400 text-[12px]" aria-hidden="true" />
+        </button>
       </WdTooltipWrapper>
     </div>
   );
