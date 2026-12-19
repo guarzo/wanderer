@@ -41,7 +41,7 @@ export const PilotPresenceChip = () => {
   return (
     <div
       className={clsx(
-        'pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-md text-[13px] text-stone-200',
+        'pointer-events-auto flex flex-wrap justify-center max-w-full items-center gap-x-1.5 gap-y-0.5 px-3 py-1 rounded-md text-[13px] text-stone-200',
         'bg-neutral-900 bg-opacity-90 border border-amber-400 border-opacity-60 shadow-lg whitespace-nowrap',
       )}
       role="status"
