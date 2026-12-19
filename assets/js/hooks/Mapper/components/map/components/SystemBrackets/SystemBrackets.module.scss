@@ -1,0 +1,32 @@
+// Pilot presence must be impossible to miss: a thick amber outline whose halo swells and fades. It is much
+// bigger and faster than the rally-route (cyan) and scanner (purple) glows, so it reads as its own signal.
+@keyframes presence-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 6px 1px rgba(251, 191, 36, 0.7),
+      inset 0 0 6px rgba(251, 191, 36, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 28px 10px rgba(251, 191, 36, 0.85),
+      inset 0 0 12px rgba(251, 191, 36, 0.55);
+  }
+}
+
+.presence {
+  position: absolute;
+  inset: -5px;
+  border: 3px solid #fbbf24; // amber-400
+  border-radius: 6px;
+  pointer-events: none;
+  animation: presence-glow 1.2s ease-in-out infinite;
+
+  // Keep it loud without motion for people who turn animation off.
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    box-shadow:
+      0 0 20px 6px rgba(251, 191, 36, 0.8),
+      inset 0 0 10px rgba(251, 191, 36, 0.5);
+  }
+}
