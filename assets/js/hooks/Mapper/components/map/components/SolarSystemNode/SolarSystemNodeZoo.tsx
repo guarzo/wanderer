@@ -27,6 +27,7 @@ import { formatSignatureAge } from '@/hooks/Mapper/components/map/helpers/signat
 import { KillsCounter } from '../KillsCounter/KillsCounter';
 import { LocalCounter } from '../LocalCounter/LocalCounter';
 import { TooltipSize } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrapper/utils';
+import { SystemBrackets } from '@/hooks/Mapper/components/map/components/SystemBrackets';
 
 export const SolarSystemNodeZoo = memo((props: NodeProps<MapSolarSystemType>) => {
   const nodeVars = useSolarSystemNode(props);
@@ -271,16 +272,7 @@ export const SolarSystemNodeZoo = memo((props: NodeProps<MapSolarSystemType>) =>
         )}
       </div>
 
-      {nodeVars.systemHighlighted === nodeVars.solarSystemId && (
-        <div
-          className={clsx('absolute top-[-4px] left-[-4px]', 'w-[calc(100%+8px)] h-[calc(100%+8px)]', 'animate-pulse')}
-        >
-          <div className="absolute left-0 top-0 w-3 h-2 border-t-2 border-l-2 border-sky-300"></div>
-          <div className="absolute right-0 top-0 w-3 h-2 border-t-2 border-r-2 border-sky-300"></div>
-          <div className="absolute left-0 bottom-0 w-3 h-2 border-b-2 border-l-2 border-sky-300"></div>
-          <div className="absolute right-0 bottom-0 w-3 h-2 border-b-2 border-r-2 border-sky-300"></div>
-        </div>
-      )}
+      {nodeVars.bracketTone && <SystemBrackets tone={nodeVars.bracketTone} />}
 
       <div className={classes.Handlers} onMouseDownCapture={nodeVars.dbClick}>
         <Handle
