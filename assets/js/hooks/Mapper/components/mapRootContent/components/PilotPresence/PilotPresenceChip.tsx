@@ -10,8 +10,8 @@ import { PILOT_PRESENCE_LIMITS } from './constants';
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /**
- * Map-wide summary shown while pilot presence is on. Every part is always shown, zeros included, and it never says
- * "clear": pilots off the map or with no known location can't be bracketed, so they are counted here instead.
+ * Map-wide summary shown while pilot presence is on. Pilots off the map or with no known location can't be
+ * highlighted on a node, so they are counted here, in amber, whenever there are any. It never says "clear".
  */
 export const PilotPresenceChip = () => {
   const {
@@ -62,14 +62,18 @@ export const PilotPresenceChip = () => {
       >
         {plural(systemCount, 'system')}
       </button>{' '}
-      <span className="text-stone-500">·</span>{' '}
-      <span className={clsx({ 'text-amber-400 font-semibold': presence.offMap > 0 })}>
-        {presence.offMap} not on map
-      </span>{' '}
-      <span className="text-stone-500">·</span>{' '}
-      <span className={clsx({ 'text-amber-400 font-semibold': presence.unknown > 0 })}>
-        {presence.unknown} location unknown
-      </span>{' '}
+      {presence.offMap > 0 && (
+        <>
+          <span className="text-stone-500">·</span>{' '}
+          <span className="text-amber-400 font-semibold">{presence.offMap} not on map</span>{' '}
+        </>
+      )}
+      {presence.unknown > 0 && (
+        <>
+          <span className="text-stone-500">·</span>{' '}
+          <span className="text-amber-400 font-semibold">{presence.unknown} location unknown</span>{' '}
+        </>
+      )}
       <WdTooltipWrapper
         content={<div className="max-w-[260px]">{PILOT_PRESENCE_LIMITS}</div>}
         position={TooltipPosition.bottom}
