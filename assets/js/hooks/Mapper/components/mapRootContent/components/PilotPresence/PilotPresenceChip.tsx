@@ -48,8 +48,8 @@ export const PilotPresenceChip = () => {
       data-testid="pilot-presence-chip"
     >
       {/* Explicit spaces: flex gaps space the parts on screen, but screen readers and copy-paste need real ones. */}
-      <i className="pi pi-eye text-amber-400 text-[12px]" />{' '}
-      <span>{plural(presence.total, 'online tracked pilot')}:</span> <span>{presence.onMap} in</span>{' '}
+      <i className="pi pi-eye text-amber-400 text-[12px]" /> <span>{plural(presence.total, 'online pilot')}:</span>{' '}
+      <span>{presence.onMap} in</span>{' '}
       <button
         type="button"
         className={clsx(

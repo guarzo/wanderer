@@ -29,7 +29,7 @@ export const PilotPresenceButton = ({ variant }: PilotPresenceButtonProps) => {
 
   const tooltip = (
     <div className="max-w-[260px]">
-      <div>{showPilotPresence ? 'Hide pilot presence' : 'Show where online tracked pilots are'}</div>
+      <div>{showPilotPresence ? 'Hide pilot presence' : 'Show where online pilots are'}</div>
       <div className="text-stone-400 text-[12px] mt-1">{PILOT_PRESENCE_LIMITS}</div>
     </div>
   );

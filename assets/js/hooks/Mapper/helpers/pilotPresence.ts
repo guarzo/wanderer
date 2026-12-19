@@ -1,9 +1,9 @@
 import { CharacterTypeRaw } from '@/hooks/Mapper/types';
 
 export type PilotPresence = {
-  /** Map systems with at least one online tracked pilot. */
+  /** Map systems with at least one online pilot. */
   systemIds: Set<string>;
-  /** Every online tracked pilot: onMap + offMap + unknown. */
+  /** Every online pilot: onMap + offMap + unknown. */
   total: number;
   /** Online pilots in a system that is on the map. */
   onMap: number;
@@ -14,10 +14,11 @@ export type PilotPresence = {
 };
 
 /**
- * Where the map's online tracked pilots are, for the pilot-presence check before rolling a hole.
+ * Where the map's online pilots are, for the pilot-presence check before rolling a hole.
  *
  * Online-only, the same rule the node local counter uses (`useSolarSystemNode`), so the brackets and the
- * counters always agree.
+ * counters always agree. That includes map characters with tracking turned off: the client has no tracked flag,
+ * and over-counting is the safe direction for a pre-roll check.
  */
 export const summarizePilotPresence = (
   characters: CharacterTypeRaw[],

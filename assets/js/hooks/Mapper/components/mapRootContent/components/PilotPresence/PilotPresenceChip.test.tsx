@@ -72,7 +72,7 @@ it('renders nothing while pilot presence is off', async () => {
 it('shows every count at zero and disables zoom when no pilot is online', async () => {
   await render();
 
-  expect(text()).toBe('0 online tracked pilots: 0 in 0 systems · 0 not on map · 0 location unknown');
+  expect(text()).toBe('0 online pilots: 0 in 0 systems · 0 not on map · 0 location unknown');
   expect(text()).not.toMatch(/clear/i);
   expect(systemsButton().disabled).toBe(true);
 });
@@ -89,7 +89,7 @@ it('counts pilots on the map, off the map and with no known location', async () 
   ];
   await render();
 
-  expect(text()).toBe('6 online tracked pilots: 3 in 2 systems · 1 not on map · 2 location unknown');
+  expect(text()).toBe('6 online pilots: 3 in 2 systems · 1 not on map · 2 location unknown');
 });
 
 it('zooms to exactly the systems with pilots in them', async () => {
@@ -106,7 +106,7 @@ it('zooms to exactly the systems with pilots in them', async () => {
 it('follows pilots as they move and log off', async () => {
   rootData.characters = [pilot('1', 31000001), pilot('2', 31000002)];
   await render();
-  expect(text()).toBe('2 online tracked pilots: 2 in 2 systems · 0 not on map · 0 location unknown');
+  expect(text()).toBe('2 online pilots: 2 in 2 systems · 0 not on map · 0 location unknown');
 
   rootData = {
     ...rootData,
@@ -114,5 +114,5 @@ it('follows pilots as they move and log off', async () => {
   };
   await render();
 
-  expect(text()).toBe('1 online tracked pilot: 0 in 0 systems · 1 not on map · 0 location unknown');
+  expect(text()).toBe('1 online pilot: 0 in 0 systems · 1 not on map · 0 location unknown');
 });

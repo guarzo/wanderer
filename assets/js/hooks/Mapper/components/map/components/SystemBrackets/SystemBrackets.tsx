@@ -9,7 +9,7 @@ const TONE_BORDER: Record<SystemBracketsTone, string> = {
 
 /**
  * Pulsing corner brackets drawn just outside a system node. `search` marks the system a search jumped to;
- * `presence` marks systems with online tracked pilots while the pilot-presence toggle is on.
+ * `presence` marks systems with online pilots while the pilot-presence toggle is on.
  * Decorative only: it lets pointer events through, so the node's tooltips and double-click still work under it.
  */
 export const SystemBrackets = ({ tone }: { tone: SystemBracketsTone }) => {
