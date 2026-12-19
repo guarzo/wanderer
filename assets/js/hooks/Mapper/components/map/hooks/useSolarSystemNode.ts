@@ -16,6 +16,7 @@ import { useSystemName } from './useSystemName';
 import { LabelInfo, useLabelsInfo } from './useLabelsInfo';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic';
 import { useRallyRoute } from '@/hooks/Mapper/hooks/useRallyRoute';
+import { BracketTone, getBracketTone } from '@/hooks/Mapper/helpers/pilotPresence';
 
 export interface SolarSystemNodeVars {
   id: string;
@@ -59,6 +60,7 @@ export interface SolarSystemNodeVars {
   hasIntelSource: boolean;
   isRallyRoute: boolean;
   hasScanner: boolean;
+  bracketTone: BracketTone;
 }
 
 export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarSystemNodeVars => {
@@ -80,7 +82,7 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
     storedSettings: {
       interfaceSettings: { isShowUnsplashedSignatures },
     },
-    data: { systemSignatures: mapSystemSignatures, pings, options: mapOptions },
+    data: { systemSignatures: mapSystemSignatures, pings, options: mapOptions, showPilotPresence },
   } = useMapRootState();
 
   const systemStaticInfo = useMemo(() => {
@@ -197,6 +199,12 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
   const { highlightedSystems, isActive: isRallyRouteActive } = useRallyRoute();
   const isRallyRoute = isRallyRouteActive && highlightedSystems.has(solar_system_id);
 
+  const bracketTone = getBracketTone({
+    isSearchHighlighted: systemHighlighted === solar_system_id.toString(),
+    showPilotPresence,
+    onlinePilotsHere: charactersInSystem.length,
+  });
+
   return {
     id,
     selected,
@@ -239,5 +247,6 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
     hasIntelSource: !!mapOptions?.intel_source_map_id,
     isRallyRoute,
     hasScanner,
+    bracketTone,
   };
 };

@@ -8,6 +8,7 @@ import { TooltipPosition } from '@/hooks/Mapper/components/ui-kit';
 import { useMapCheckPermissions } from '@/hooks/Mapper/mapRootProvider/hooks/api';
 import { UserPermission } from '@/hooks/Mapper/types/permissions.ts';
 import { TopSearch } from '@/hooks/Mapper/components/mapRootContent/components/TopSearch';
+import { PilotPresenceButton } from '@/hooks/Mapper/components/mapRootContent/components/PilotPresence';
 // import { DebugComponent } from '@/hooks/Mapper/components/mapRootContent/components/RightBar/DebugComponent.tsx';
 
 interface RightBarProps {
@@ -135,6 +136,9 @@ export const RightBar = ({
             </div>
           </>
         )}
+
+        {/* Not gated on tracking permission: read-only viewers already see the node counters. */}
+        <PilotPresenceButton variant="rightbar" />
 
         {additionalContent}
       </div>

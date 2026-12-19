@@ -20,6 +20,7 @@ import { OldSettingsDialog } from '@/hooks/Mapper/components/mapRootContent/comp
 import { TopSearch } from '@/hooks/Mapper/components/mapRootContent/components/TopSearch';
 import { JumpPlanner, JumpPlannerInitialSystem } from '@/hooks/Mapper/components/mapRootContent/components/JumpPlanner';
 import { MapKillsNotifications } from './components/MapKillsNotifications/MapKillsNotifications.tsx';
+import { PilotPresenceButton, PilotPresenceChip } from './components/PilotPresence';
 
 interface JumpPlannerDialogState {
   visible: boolean;
@@ -110,6 +111,7 @@ export const MapRootContent = ({}: MapRootContentProps) => {
             <Topbar>
               <div className="flex items-center ml-1">
                 <TopSearch />
+                <PilotPresenceButton variant="topbar" />
                 <PingsInterface />
                 <MapContextMenu
                   onShowOnTheMap={handleShowOnTheMap}
@@ -124,6 +126,10 @@ export const MapRootContent = ({}: MapRootContentProps) => {
             {mapInterface}
           </div>
         )}
+        {/* One mount for both layouts: centred over the map, just under the top bar. */}
+        <div className="absolute top-14 left-14 w-[calc(100%-7rem)] flex justify-center pointer-events-none z-[500]">
+          <PilotPresenceChip />
+        </div>
         <OnTheMap show={showOnTheMap} onHide={() => setShowOnTheMap(false)} />
         {showMapSettings && <MapSettings visible={showMapSettings} onHide={() => setShowMapSettings(false)} />}
         {showCharacterActivity && (

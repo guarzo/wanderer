@@ -51,6 +51,8 @@ export type MapRootData = MapUnionTypes & {
   linkSignatureToSystem: CommandLinkSignatureToSystem | null;
   detailedKills: Record<string, DetailedKill[]>;
   showCharacterActivity: boolean;
+  /** Session-only: the pilot-presence brackets and chip. Not saved, so a reload turns it off. */
+  showPilotPresence: boolean;
   characterActivityData: {
     activity: ActivitySummary[];
     loading?: boolean;
@@ -68,6 +70,7 @@ const INITIAL_DATA: MapRootData = {
   effects: {},
   characters: [],
   showCharacterActivity: false,
+  showPilotPresence: false,
   characterActivityData: {
     activity: [],
     loading: false,
