@@ -249,7 +249,7 @@ defmodule WandererAppWeb.MapAPIController do
     type: :object,
     description: "Character activity data",
     properties: %{
-      character: ApiSchemas.character_identity_schema(),
+      character: ApiSchemas.character_activity_character_schema(),
       passages: %OpenApiSpex.Schema{
         type: :integer,
         description: "Number of passages through systems"
@@ -698,6 +698,8 @@ defmodule WandererAppWeb.MapAPIController do
         if raw_activity == [] do
           []
         else
+          live_ids = live_tracker_character_ids()
+
           raw_activity
           |> Enum.group_by(fn activity -> activity.character.user_id end)
           |> Enum.map(fn {_user_id, user_activities} ->
@@ -710,7 +712,7 @@ defmodule WandererAppWeb.MapAPIController do
             total_signatures = Enum.sum(Enum.map(user_activities, & &1.signatures))
 
             %{
-              character: character_to_json(representative_activity.character),
+              character: activity_character_to_json(representative_activity.character, live_ids),
               passages: total_passages,
               connections: total_connections,
               signatures: total_signatures,
@@ -1018,6 +1020,16 @@ defmodule WandererAppWeb.MapAPIController do
     WandererAppWeb.MapEventHandler.character_identity(ch)
   end
 
+  # Activity rows carry the ship name but not the encrypted location and ship, so
+  # those stay out. Online status is the tracker's, not the database copy.
+  defp activity_character_to_json(ch, live_ids) do
+    online = if Map.get(ch, :deleted) == true, do: nil, else: tracker_online(ch.id, live_ids)
+
+    ch
+    |> WandererAppWeb.MapEventHandler.map_ui_character_stat()
+    |> Map.put(:online, online)
+  end
+
   @character_location_fields [
     :solar_system_id,
     :structure_id,
@@ -1052,6 +1064,7 @@ defmodule WandererAppWeb.MapAPIController do
     ch
     |> character_to_json()
     |> Map.merge(live_fields)
+    |> Map.put(:ship_info, WandererApp.Character.get_ship(live_fields))
   end
 
   # Online status as the character's tracker last saw it, reported only while a

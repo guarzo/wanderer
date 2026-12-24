@@ -81,17 +81,67 @@ defmodule WandererAppWeb.MapCharactersLocationTest do
              returned
   end
 
-  test "character-activity documents identity fields only", %{conn: conn} do
-    %{"paths" => %{"/api/map/character-activity" => %{"get" => operation}}} =
-      conn |> get("/api/openapi") |> json_response(200)
+  test "GET tracked-characters and user-characters return the ship with its type details",
+       %{conn: conn, map: map} do
+    expected = %{
+      "ship_type_id" => 587,
+      "ship_name" => "Rifter",
+      "ship_type_info" => %{"type_id" => 587, "name" => "Rifter"}
+    }
 
-    character =
-      operation["responses"]["200"]["content"]["application/json"]["schema"]["properties"][
-        "data"
-      ]["items"]["properties"]["character"]
+    assert %{"data" => [%{"character" => tracked}]} =
+             conn |> get("/api/maps/#{map.slug}/tracked-characters") |> json_response(200)
 
-    assert character["properties"] |> Map.keys() |> Enum.sort() ==
-             ~w(alliance_id alliance_ticker corporation_id corporation_ticker eve_id name)
+    assert %{"data" => [%{"characters" => [by_user]}]} =
+             conn |> get("/api/maps/#{map.slug}/user-characters") |> json_response(200)
+
+    assert tracked["ship_info"] == expected
+    assert by_user["ship_info"] == expected
+  end
+
+  test "the legacy endpoints return the same character fields", %{conn: conn, map: map} do
+    assert %{"data" => [%{"character" => tracked}]} =
+             conn |> get("/api/maps/#{map.slug}/tracked-characters") |> json_response(200)
+
+    assert %{"data" => [%{"character" => ^tracked}]} =
+             conn |> get("/api/map/characters", %{"slug" => map.slug}) |> json_response(200)
+
+    assert %{"data" => [%{"characters" => [^tracked]}]} =
+             conn |> get("/api/map/user_characters", %{"slug" => map.slug}) |> json_response(200)
+  end
+
+  test "GET character-activity returns the tracker's online status and the ship",
+       %{conn: conn, map: map, character: character} do
+    add_signature_activity(map, character)
+
+    assert %{"data" => [%{"character" => returned, "signatures" => 1}]} =
+             conn
+             |> get("/api/map/character-activity", %{"slug" => map.slug})
+             |> json_response(200)
+
+    assert %{
+             "online" => true,
+             "ship_name" => "Rifter",
+             "ship_info" => %{"ship_name" => "Rifter", "ship_type_info" => %{}}
+           } = returned
+
+    documented =
+      documented_character_fields(conn, "/api/map/character-activity", fn data ->
+        data["items"]["properties"]["character"]
+      end)
+
+    assert MapSet.new(Map.keys(returned)) == documented
+  end
+
+  test "GET character-activity reports online status as unknown without tracker state",
+       %{conn: conn, map: map, character: character} do
+    add_signature_activity(map, character)
+    Cachex.del(:character_state_cache, character.id)
+
+    assert %{"data" => [%{"character" => %{"online" => nil}}]} =
+             conn
+             |> get("/api/map/character-activity", %{"slug" => map.slug})
+             |> json_response(200)
   end
 
   test "GET tracked-characters returns exactly the documented character fields",
@@ -155,6 +205,7 @@ defmodule WandererAppWeb.MapCharactersLocationTest do
       })
 
     WandererApp.Character.update_character(character.id, %{online: false})
+    Cachex.put(:ship_types_cache, 587, %{type_id: 587, name: "Rifter"})
 
     Cachex.put(
       :character_state_cache,
@@ -170,6 +221,7 @@ defmodule WandererAppWeb.MapCharactersLocationTest do
     on_exit(fn ->
       Cachex.del(:character_cache, character.id)
       Cachex.del(:character_state_cache, character.id)
+      Cachex.del(:ship_types_cache, 587)
     end)
 
     Factory.insert(:map_character_settings, %{
@@ -179,6 +231,17 @@ defmodule WandererAppWeb.MapCharactersLocationTest do
     })
 
     %{character: character}
+  end
+
+  defp add_signature_activity(map, character) do
+    Factory.insert(:map_audit_event, %{
+      entity_id: map.id,
+      user_id: Factory.insert(:user).id,
+      character_id: character.id,
+      entity_type: :map,
+      event_type: :signatures_added,
+      event_data: %{"signatures" => ["ABC-123"]}
+    })
   end
 
   defp documented_character_fields(conn, path, character_schema_in) do

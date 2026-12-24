@@ -64,7 +64,23 @@ defmodule WandererAppWeb.Schemas.ApiSchemas do
       nullable: true
     },
     ship: %Schema{type: :integer, description: "Current ship type ID", nullable: true},
-    ship_name: %Schema{type: :string, description: "Current ship name", nullable: true}
+    ship_name: %Schema{type: :string, description: "Current ship name", nullable: true},
+    ship_info: %Schema{
+      type: :object,
+      description: "Current ship with its type details",
+      properties: %{
+        ship_type_id: %Schema{
+          type: :integer,
+          description: "Ship type ID, absent when the ship is unknown"
+        },
+        ship_name: %Schema{type: :string, description: "Ship name", nullable: true},
+        ship_type_info: %Schema{
+          type: :object,
+          description: "Ship type details, empty when unknown",
+          additionalProperties: true
+        }
+      }
+    }
   }
 
   # Common entity schemas
@@ -73,6 +89,19 @@ defmodule WandererAppWeb.Schemas.ApiSchemas do
       type: :object,
       description: "Character identity. Location, ship and online status are not included.",
       properties: @character_identity_properties,
+      required: ~w(eve_id name)a
+    }
+  end
+
+  def character_activity_character_schema do
+    %Schema{
+      type: :object,
+      description: "Character identity with ship name and online status. No location.",
+      properties:
+        Map.merge(
+          @character_identity_properties,
+          Map.take(@character_location_properties, [:online, :ship_name, :ship_info])
+        ),
       required: ~w(eve_id name)a
     }
   end

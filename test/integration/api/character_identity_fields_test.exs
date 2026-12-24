@@ -1,7 +1,7 @@
 defmodule WandererAppWeb.CharacterIdentityFieldsTest do
   @moduledoc """
-  `/api/characters` (no authentication when enabled), the map audit API and
-  character-activity describe a character by identity only. Location, ship and online status stay
+  `/api/characters` (no authentication when enabled) and the map audit API
+  describe a character by identity only. Location, ship and online status stay
   on the map-scoped character endpoints.
   """
   use WandererAppWeb.ApiCase, async: false
@@ -56,33 +56,6 @@ defmodule WandererAppWeb.CharacterIdentityFieldsTest do
         |> json_response(200)
 
       assert [%{"character" => returned}] = body["data"]
-      assert returned["eve_id"] == character.eve_id
-      assert returned |> Map.keys() |> Enum.sort() == @identity_keys
-    end
-  end
-
-  describe "GET /api/map/character-activity" do
-    setup :setup_map_authentication_without_server
-
-    test "describes the active character by identity fields only", %{conn: conn, map: map} do
-      character = located_character()
-      user = Factory.insert(:user)
-
-      Factory.insert(:map_audit_event, %{
-        entity_id: map.id,
-        user_id: user.id,
-        character_id: character.id,
-        entity_type: :map,
-        event_type: :signatures_added,
-        event_data: %{"signatures" => ["ABC-123"]}
-      })
-
-      body =
-        conn
-        |> get("/api/map/character-activity", %{"slug" => map.slug})
-        |> json_response(200)
-
-      assert [%{"character" => returned, "signatures" => 1}] = body["data"]
       assert returned["eve_id"] == character.eve_id
       assert returned |> Map.keys() |> Enum.sort() == @identity_keys
     end
