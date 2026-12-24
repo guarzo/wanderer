@@ -1015,7 +1015,7 @@ defmodule WandererAppWeb.MapAPIController do
   defp character_to_json(nil), do: nil
 
   defp character_to_json(ch) do
-    WandererAppWeb.MapEventHandler.map_ui_character_stat(ch)
+    WandererAppWeb.MapEventHandler.character_identity(ch)
   end
 
   @character_location_fields [
