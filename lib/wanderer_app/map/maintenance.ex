@@ -6,12 +6,19 @@ defmodule WandererApp.Map.Maintenance do
 
   @cache :map_maintenance_cache
   @topic "maps:maintenance"
-  @default %{enabled: false, phase: :active, importer: nil, transition: nil, generation: 0}
+  @default %{
+    enabled: false,
+    phase: :active,
+    importer: nil,
+    imported: false,
+    transition: nil,
+    generation: 0
+  }
   @map_key ~r/(?:^map_|^map:|^rtree:rtree_|^map_characters-|:map:)([0-9a-f-]{36})(?::|$)/i
 
   def status(map_id) do
     case Cachex.get(@cache, map_id) do
-      {:ok, state} when is_map(state) -> state
+      {:ok, state} when is_map(state) -> Map.merge(@default, state)
       _ -> @default
     end
   end
@@ -41,6 +48,9 @@ defmodule WandererApp.Map.Maintenance do
     state = status(map_id)
     (state.phase in [:stopping, :starting] and alive?(state.transition)) or alive?(state.importer)
   end
+
+  @doc "True when an import succeeded since maintenance was enabled. Resuming the map resets it."
+  def imported?(map_id), do: status(map_id).imported
 
   def subscribe, do: Phoenix.PubSub.subscribe(WandererApp.PubSub, @topic)
   def unsubscribe, do: Phoenix.PubSub.unsubscribe(WandererApp.PubSub, @topic)
@@ -265,7 +275,9 @@ defmodule WandererApp.Map.Maintenance do
         notify(map_id)
 
         try do
-          operation.()
+          result = operation.()
+          if match?({:ok, _}, result), do: mark_imported(map_id)
+          result
         after
           with_lock(map_id, fn -> put_status(map_id, %{status(map_id) | importer: nil}) end)
           notify(map_id)
@@ -274,6 +286,10 @@ defmodule WandererApp.Map.Maintenance do
       error ->
         error
     end
+  end
+
+  defp mark_imported(map_id) do
+    with_lock(map_id, fn -> put_status(map_id, %{status(map_id) | imported: true}) end)
   end
 
   def import_writer?(map_id), do: status(map_id).importer == self()

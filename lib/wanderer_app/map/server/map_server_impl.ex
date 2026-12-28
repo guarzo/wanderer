@@ -199,9 +199,13 @@ defmodule WandererApp.Map.Server.Impl do
           # Initialize zkb cache structure to prevent timing issues
           WandererApp.Cache.insert("map:#{map_id}:zkb:detailed_kills", %{}, ttl: :timer.hours(24))
 
+          # Read before resuming, which resets the maintenance state.
+          imported? = WandererApp.Map.Maintenance.imported?(map_id)
           WandererApp.Map.Maintenance.resumed(map_id)
           broadcast!(map_id, :map_server_started)
           @pubsub_client.broadcast!(WandererApp.PubSub, "maps", :map_server_started)
+
+          if imported?, do: SystemsImpl.sync_intel_after_import(map_id)
 
           :telemetry.execute([:wanderer_app, :map, :started], %{count: 1})
         else

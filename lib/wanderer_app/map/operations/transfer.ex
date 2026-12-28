@@ -8,7 +8,7 @@ defmodule WandererApp.Map.Operations.Transfer do
   require Ash.Query
   require Logger
 
-  alias WandererApp.Api
+  alias WandererApp.{Api, Env}
   alias WandererApp.Map.Operations.Transfer.{Batch, Document, Options}
 
   @metadata ~w(custom_name description labels status tag temporary_name locked linked_sig_eve_id added_at)a
@@ -31,6 +31,7 @@ defmodule WandererApp.Map.Operations.Transfer do
 
         system_ids = Map.new(systems, &{&1.id, &1.solar_system_id})
         solar_ids = MapSet.new(Map.values(system_ids))
+        inherits_intel? = Env.intel_sharing_enabled?() and not is_nil(map.intel_source_map_id)
 
         connections =
           if options.include_connections do
@@ -65,14 +66,13 @@ defmodule WandererApp.Map.Operations.Transfer do
               @signature_fields
             ),
           "comments" =>
-            export_children(Api.MapSystemComment, system_ids, options.include_comments, [:text]),
+            Api.MapSystemComment
+            |> own_records(inherits_intel?)
+            |> export_children(system_ids, options.include_comments, [:text]),
           "structures" =>
-            export_children(
-              Api.MapSystemStructure,
-              system_ids,
-              options.include_structures,
-              @structure_fields
-            ),
+            Api.MapSystemStructure
+            |> own_records(inherits_intel?)
+            |> export_children(system_ids, options.include_structures, @structure_fields),
           "hubs" =>
             if(options.include_hubs,
               do:
@@ -218,6 +218,13 @@ defmodule WandererApp.Map.Operations.Transfer do
       })
     end)
   end
+
+  # Inherited records belong to the source map and every sync replaces them. Exporting them
+  # would bring them back as the map's own records on import.
+  defp own_records(resource, false), do: resource
+
+  defp own_records(resource, true),
+    do: Ash.Query.filter(resource, is_nil(inherited_from_map_id))
 
   defp export_defaults(_map_id, false), do: nil
 

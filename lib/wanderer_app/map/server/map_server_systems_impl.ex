@@ -1170,6 +1170,50 @@ defmodule WandererApp.Map.Server.SystemsImpl do
     end
   end
 
+  @doc """
+  Syncs every inherited system once after a map resumes from an import.
+
+  Imports write to the database directly, so they replace inherited values and
+  add systems without the usual sync. Runs in the background: a missing source
+  or a failed sync is logged and never keeps the map from resuming.
+  """
+  def sync_intel_after_import(map_id) do
+    with true <- WandererApp.Env.intel_sharing_enabled?(),
+         {:ok, %{map: %{intel_source_map_id: source_id}}} when not is_nil(source_id) <-
+           WandererApp.Map.get_map_state(map_id, false) do
+      Task.Supervisor.start_child(
+        WandererApp.TaskSupervisor,
+        WandererApp.Map.Maintenance.capture(map_id, fn ->
+          sync_inherited_systems(map_id, source_id)
+        end)
+      )
+    end
+
+    :ok
+  end
+
+  defp sync_inherited_systems(map_id, source_id) do
+    case WandererApp.MapRepo.get(source_id) do
+      {:ok, %{deleted: deleted}} when deleted != true ->
+        map_id
+        |> WandererApp.Map.IntelSync.inherited_solar_system_ids(source_id)
+        |> Enum.each(fn solar_system_id ->
+          with {:error, reason} <- sync_intel_for_system(map_id, source_id, solar_system_id) do
+            Logger.warning(
+              "Intel sync after import failed for solar_system #{solar_system_id} " <>
+                "on map #{map_id}: #{inspect(reason)}"
+            )
+          end
+        end)
+
+      _missing ->
+        Logger.warning(
+          "Intel sync after import skipped for map #{map_id}: " <>
+            "source map #{source_id} is not available"
+        )
+    end
+  end
+
   defp maybe_sync_intel_from_source(map_id, system) do
     with true <- WandererApp.Env.intel_sharing_enabled?(),
          {:ok, %{map: %{intel_source_map_id: source_id}}} when not is_nil(source_id) <-
